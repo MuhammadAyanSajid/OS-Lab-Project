@@ -1,0 +1,4 @@
+*.o
+bank_engine
+accounts.dat
+phase1_log.txt
