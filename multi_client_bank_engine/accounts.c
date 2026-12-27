@@ -1,9 +1,3 @@
-/*
- * Module: Account Data Structures & File Persistence
- * Owner:  Muhammad Ayan Sajid (2024-CS-661)
- * Phase:  1 (50% Milestone)
- */
-
 #include "accounts.h"
 #include <stdio.h>
 #include <string.h>
@@ -44,9 +38,9 @@ void seed_default_accounts(BankDatabase *db) {
         return;
     }
     db->count = 0;
-    create_account(db, 101, "Alice Johnson", 1000.00);
-    create_account(db, 102, "Bob Smith", 1000.00);
-    create_account(db, 103, "Charlie Khan", 1000.00);
+    create_account(db, 101, "Ayan", 1000.00);
+    create_account(db, 102, "Husnain", 1000.00);
+    create_account(db, 103, "Sultan", 1000.00);
 }
 
 int load_accounts(BankDatabase *db, const char *filename) {
@@ -77,7 +71,6 @@ int load_accounts(BankDatabase *db, const char *filename) {
         strncpy(acc->owner_name, rec.owner_name, MAX_NAME_LEN - 1);
         acc->owner_name[MAX_NAME_LEN - 1] = '\0';
         acc->balance = rec.balance;
-        // TODO (Phase 2): Per-account mutex initialized here for future Safe Mode locking
         pthread_mutex_init(&acc->lock, NULL);
         db->count++;
     }
@@ -153,7 +146,7 @@ int create_account(BankDatabase *db, int account_id, const char *owner_name, dou
     return 0;
 }
 
-int deposit_single(BankDatabase *db, int account_id, double amount) {
+int deposit_single(BankDatabase *db, int account_id, double amount, int safe_mode) {
     if (amount <= 0.0) {
         return -1;
     }
@@ -161,11 +154,17 @@ int deposit_single(BankDatabase *db, int account_id, double amount) {
     if (!acc) {
         return -2;
     }
+    if (safe_mode) {
+        pthread_mutex_lock(&acc->lock);
+    }
     acc->balance += amount;
+    if (safe_mode) {
+        pthread_mutex_unlock(&acc->lock);
+    }
     return 0;
 }
 
-int withdraw_single(BankDatabase *db, int account_id, double amount) {
+int withdraw_single(BankDatabase *db, int account_id, double amount, int safe_mode) {
     if (amount <= 0.0) {
         return -1;
     }
@@ -173,11 +172,19 @@ int withdraw_single(BankDatabase *db, int account_id, double amount) {
     if (!acc) {
         return -2;
     }
-    if (acc->balance < amount) {
-        return -3;
+    int status = 0;
+    if (safe_mode) {
+        pthread_mutex_lock(&acc->lock);
     }
-    acc->balance -= amount;
-    return 0;
+    if (acc->balance < amount) {
+        status = -3;
+    } else {
+        acc->balance -= amount;
+    }
+    if (safe_mode) {
+        pthread_mutex_unlock(&acc->lock);
+    }
+    return status;
 }
 
 void print_all_accounts(const BankDatabase *db) {

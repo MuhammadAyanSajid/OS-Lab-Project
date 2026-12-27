@@ -1,11 +1,11 @@
 CC      = gcc
 CFLAGS  = -std=c11 -Wall -Wextra -g -pthread
-LDFLAGS = -pthread
+LDFLAGS = -pthread -lm
 
 TARGET  = bank_engine
-SRCS    = main.c accounts.c cli.c atm_threads.c stress_test.c
+SRCS    = main.c accounts.c cli.c atm_threads.c stress_test.c audit_ipc.c
 OBJS    = $(SRCS:.c=.o)
-HEADERS = accounts.h cli.h atm_threads.h stress_test.h
+HEADERS = accounts.h cli.h atm_threads.h stress_test.h audit_ipc.h
 
 .PHONY: all clean
 

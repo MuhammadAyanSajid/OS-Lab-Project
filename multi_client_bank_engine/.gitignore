@@ -1,4 +1,6 @@
 *.o
 bank_engine
 accounts.dat
+transaction_log.txt
+eod_audit_report.txt
 phase1_log.txt

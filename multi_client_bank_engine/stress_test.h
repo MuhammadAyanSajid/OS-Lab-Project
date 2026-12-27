@@ -1,20 +1,14 @@
-/*
- * Module: Unsafe Mode Race-Condition Stress Test & Basic Logging
- * Owner:  Muhammad Husnain (2024-CS-696)
- * Phase:  1 (50% Milestone)
- */
-
 #ifndef STRESS_TEST_H
 #define STRESS_TEST_H
 
 #include "accounts.h"
 #include "atm_threads.h"
+#include "audit_ipc.h"
 
-#define PHASE1_LOG_FILE "phase1_log.txt"
-
-void append_phase1_log(const char *event_type,
+void append_stress_log(const char *event_type,
                        int account_id,
                        int threads,
+                       int safe_mode,
                        double initial_bal,
                        double expected_bal,
                        double actual_bal,
@@ -23,6 +17,9 @@ void append_phase1_log(const char *event_type,
 void run_race_condition_stress_test(Account *acc,
                                     TransactionType op_type,
                                     int num_threads,
-                                    double amount_per_thread);
+                                    double amount_per_thread,
+                                    int safe_mode,
+                                    int max_atm_slots,
+                                    AuditLogManager *audit_mgr);
 
 #endif /* STRESS_TEST_H */
